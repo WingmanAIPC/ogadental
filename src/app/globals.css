@@ -1,26 +1,114 @@
 @import "tailwindcss";
 
+@theme {
+  --color-mist: #f3f7f8;
+  --color-mist-deep: #e6eef1;
+  --color-paper: #fafcfc;
+  --color-ink: #15202b;
+  --color-slate: #5a6b78;
+  --color-line: #d5e0e6;
+
+  --color-teal-50: #e8f6f7;
+  --color-teal-100: #c5e9ec;
+  --color-teal-200: #8fd4db;
+  --color-teal-500: #0e7c86;
+  --color-teal-600: #0b646c;
+  --color-teal-700: #084f56;
+  --color-teal-800: #063c42;
+
+  --color-coral: #e07a5f;
+  --color-success: #2f9e77;
+
+  --font-display: var(--font-display), ui-serif, Georgia, serif;
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: var(--color-mist);
+  --foreground: var(--color-ink);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background-color: var(--color-mist);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background-color: var(--color-teal-100);
+    color: var(--color-teal-800);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .atmosphere {
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(14, 124, 134, 0.12), transparent 55%),
+      radial-gradient(900px 500px at 100% 0%, rgba(143, 212, 219, 0.28), transparent 50%),
+      linear-gradient(180deg, #eef5f7 0%, var(--color-mist) 40%, #f7fafb 100%);
+  }
+
+  .reveal {
+    animation: reveal-up 0.7s var(--ease-out-soft) both;
+  }
+
+  .reveal-delay-1 {
+    animation-delay: 0.08s;
+  }
+
+  .reveal-delay-2 {
+    animation-delay: 0.16s;
+  }
+
+  .reveal-delay-3 {
+    animation-delay: 0.24s;
+  }
+
+  .pulse-soft {
+    animation: pulse-soft 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .pulse-soft {
+    animation: none !important;
+  }
 }
