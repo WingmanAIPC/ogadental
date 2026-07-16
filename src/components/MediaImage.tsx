@@ -34,15 +34,19 @@ export function MediaImage({
         ? "11rem"
         : undefined;
 
+  const hasFixedSize =
+    Boolean(className?.match(/\b(h-|w-|size-|max-w-|max-h-)/)) || compact;
+
   return (
     <div
       className={cn(
-        "relative w-full overflow-hidden bg-gradient-to-br from-teal-100 via-mist to-teal-50",
+        "relative overflow-hidden bg-gradient-to-br from-teal-100 via-mist to-teal-50",
+        !hasFixedSize && "w-full",
         compact && "rounded-xl",
         className,
       )}
       style={{
-        aspectRatio: aspect,
+        aspectRatio: hasFixedSize && className?.includes("h-") ? undefined : aspect,
         maxHeight: maxH,
       }}
     >
