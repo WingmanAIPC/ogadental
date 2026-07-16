@@ -8,6 +8,10 @@ type MediaImageProps = {
   alt: string;
   className?: string;
   aspect?: string;
+  /** Default for lessons: object-contain. Use cover for hero/grid thumbs. */
+  fit?: "contain" | "cover";
+  maxHeight?: string | number;
+  compact?: boolean;
 };
 
 export function MediaImage({
@@ -15,17 +19,32 @@ export function MediaImage({
   alt,
   className,
   aspect = "4/3",
+  fit = "contain",
+  maxHeight,
+  compact = false,
 }: MediaImageProps) {
   const [failed, setFailed] = useState(false);
   const showImage = Boolean(src) && !failed;
+  const maxH =
+    maxHeight != null
+      ? typeof maxHeight === "number"
+        ? `${maxHeight}px`
+        : maxHeight
+      : compact
+        ? "11rem"
+        : undefined;
 
   return (
     <div
       className={cn(
         "relative w-full overflow-hidden bg-gradient-to-br from-teal-100 via-mist to-teal-50",
+        compact && "rounded-xl",
         className,
       )}
-      style={{ aspectRatio: aspect }}
+      style={{
+        aspectRatio: aspect,
+        maxHeight: maxH,
+      }}
     >
       {showImage ? (
         // Local public assets; unoptimized avoids remote loader constraints
@@ -33,7 +52,10 @@ export function MediaImage({
         <img
           src={src!}
           alt={alt}
-          className="h-full w-full object-cover"
+          className={cn(
+            "h-full w-full",
+            fit === "contain" ? "object-contain" : "object-cover",
+          )}
           onError={() => setFailed(true)}
         />
       ) : (
@@ -45,8 +67,8 @@ export function MediaImage({
         >
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(14,124,134,0.18),transparent_55%),radial-gradient(ellipse_at_80%_80%,rgba(143,212,219,0.35),transparent_50%)]" />
           <svg
-            width="48"
-            height="48"
+            width={compact ? 36 : 48}
+            height={compact ? 36 : 48}
             viewBox="0 0 48 48"
             fill="none"
             className="relative text-teal-500/50"

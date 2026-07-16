@@ -6,8 +6,9 @@ import { cn } from "@/lib/cn";
 
 const items = [
   { href: "/", label: "Explore", icon: ExploreIcon },
+  { href: "/path", label: "Path", icon: PathIcon },
+  { href: "/review", label: "Review", icon: ReviewIcon },
   { href: "/progress", label: "Progress", icon: ProgressIcon },
-  { href: "/quizzes", label: "Quizzes", icon: QuizIcon },
 ];
 
 export function BottomNav() {
@@ -63,6 +64,49 @@ function ExploreIcon({ active }: { active: boolean }) {
   );
 }
 
+function PathIcon({ active }: { active: boolean }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M5 19c2.5-1 4-3.5 4-6.5S9.5 6 12 6s3 3 3 6.5 1.5 5.5 4 6.5"
+        stroke="currentColor"
+        strokeWidth={active ? 2 : 1.6}
+        strokeLinecap="round"
+      />
+      <circle
+        cx="12"
+        cy="6"
+        r="1.6"
+        fill={active ? "currentColor" : "none"}
+        stroke="currentColor"
+        strokeWidth={active ? 2 : 1.6}
+      />
+    </svg>
+  );
+}
+
+function ReviewIcon({ active }: { active: boolean }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect
+        x="4.5"
+        y="5.5"
+        width="15"
+        height="13"
+        rx="2"
+        stroke="currentColor"
+        strokeWidth={active ? 2 : 1.6}
+      />
+      <path
+        d="M8 10h8M8 13.5h5"
+        stroke="currentColor"
+        strokeWidth={active ? 2 : 1.6}
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 function ProgressIcon({ active }: { active: boolean }) {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -71,19 +115,6 @@ function ProgressIcon({ active }: { active: boolean }) {
         stroke="currentColor"
         strokeWidth={active ? 2.2 : 1.8}
         strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function QuizIcon({ active }: { active: boolean }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M8 7.5h8M8 12h5M7 4h10a2 2 0 0 1 2 2v12.5l-3.5-2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"
-        stroke="currentColor"
-        strokeWidth={active ? 2 : 1.6}
-        strokeLinejoin="round"
       />
     </svg>
   );

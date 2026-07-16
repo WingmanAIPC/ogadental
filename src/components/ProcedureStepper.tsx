@@ -2,7 +2,9 @@
 
 import { useRef, useState } from "react";
 import type { ProcedureStep } from "@/lib/curriculum";
+import { assetSrc } from "@/lib/assets";
 import { cn } from "@/lib/cn";
+import { MediaImage } from "@/components/MediaImage";
 
 type ProcedureStepperProps = {
   steps: ProcedureStep[];
@@ -23,6 +25,8 @@ export function ProcedureStepper({ steps }: ProcedureStepperProps) {
   const go = (next: number) => {
     setIndex(Math.max(0, Math.min(total - 1, next)));
   };
+
+  const stepImage = step.imageKey ? assetSrc(step.imageKey) : null;
 
   return (
     <div
@@ -64,6 +68,17 @@ export function ProcedureStepper({ steps }: ProcedureStepperProps) {
       </div>
 
       <div className="min-h-[8rem]" aria-live="polite">
+        {step.imageKey && (
+          <MediaImage
+            src={stepImage}
+            alt={step.title}
+            fit="contain"
+            compact
+            aspect="4/3"
+            maxHeight="8rem"
+            className="mb-3 rounded-xl border border-line"
+          />
+        )}
         <h3 className="font-display text-xl text-ink">{step.title}</h3>
         <p className="mt-2 text-sm leading-relaxed text-slate">{step.body}</p>
       </div>

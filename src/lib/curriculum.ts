@@ -1,42 +1,15 @@
-export type Spec = { label: string; value: string };
+export type {
+  Spec,
+  ProcedureStep,
+  QuizQuestion,
+  Topic,
+  Module,
+  Source,
+  Flashcard,
+  TopicMedia,
+} from "@/lib/types";
 
-export type ProcedureStep = {
-  title: string;
-  body: string;
-};
-
-export type QuizQuestion = {
-  id: string;
-  prompt: string;
-  choices: string[];
-  answerIndex: number;
-  explain: string;
-};
-
-export type Topic = {
-  id: string;
-  title: string;
-  summary: string;
-  what: string;
-  why: string;
-  how: string;
-  specs: Spec[];
-  related: string[];
-  interactive?: "tooth-chart" | "anatomy-hotspots" | "explorer" | "stepper";
-  steps?: ProcedureStep[];
-  imageKey?: string;
-};
-
-export type Module = {
-  id: string;
-  title: string;
-  short: string;
-  blurb: string;
-  accent: string;
-  coverKey: string;
-  topics: Topic[];
-  quiz: QuizQuestion[];
-};
+import type { Module, Topic } from "@/lib/types";
 
 export const modules: Module[] = [
   {
@@ -161,7 +134,7 @@ export const modules: Module[] = [
           { label: "Alveolar bone", value: "Socket that houses roots" },
           { label: "Healthy pocket", value: "Often ~1–3 mm on probing" },
         ],
-        related: ["layers", "instruments-probe", "clinic-ppe"],
+        related: ["layers", "instruments/probe", "clinic/ppe"],
         imageKey: "anatomy-periodontium",
       },
     ],
@@ -544,7 +517,7 @@ export const modules: Module[] = [
           { label: "Indicators", value: "Chemical + spore tests" },
           { label: "Never", value: "Overload or skip drying" },
         ],
-        related: ["sterilization", "clinic-ppe", "clinic-zones"],
+        related: ["clinic/sterilization", "clinic/ppe", "clinic/clinic-zones"],
         interactive: "explorer",
         imageKey: "mach-autoclave",
       },
@@ -1238,7 +1211,12 @@ export function getTopic(moduleId: string, topicId: string) {
 
 export function allTopics() {
   return modules.flatMap((m) =>
-    m.topics.map((t) => ({ moduleId: m.id, moduleTitle: m.title, topic: t })),
+    m.topics.map((t) => ({
+      moduleId: m.id,
+      moduleTitle: m.title,
+      topic: t,
+      key: `${m.id}/${t.id}`,
+    })),
   );
 }
 
@@ -1247,6 +1225,48 @@ export function totalTopicCount() {
 }
 
 export function parseTopicKey(key: string) {
-  const [moduleId, topicId] = key.split("/");
+  const [moduleId = "", topicId = ""] = key.split("/");
   return { moduleId, topicId };
+}
+
+export function topicKey(moduleId: string, topicId: string) {
+  return `${moduleId}/${topicId}`;
+}
+
+/** Resolve a related ref that may be `topicId` or `moduleId/topicId`. */
+export function resolveRelated(
+  currentModuleId: string,
+  ref: string,
+): { moduleId: string; topicId: string; topic: Topic; module: Module } | null {
+  if (ref.includes("/")) {
+    const { moduleId, topicId } = parseTopicKey(ref);
+    const hit = getTopic(moduleId, topicId);
+    if (!hit) return null;
+    return { moduleId, topicId, topic: hit.topic, module: hit.module };
+  }
+
+  // Same-module first
+  const local = getTopic(currentModuleId, ref);
+  if (local) {
+    return {
+      moduleId: currentModuleId,
+      topicId: ref,
+      topic: local.topic,
+      module: local.module,
+    };
+  }
+
+  // Global fallback for bare IDs
+  for (const mod of modules) {
+    const topic = mod.topics.find((t) => t.id === ref);
+    if (topic) {
+      return { moduleId: mod.id, topicId: ref, topic, module: mod };
+    }
+  }
+  return null;
+}
+
+export function findTopicByKey(key: string) {
+  const { moduleId, topicId } = parseTopicKey(key);
+  return getTopic(moduleId, topicId);
 }

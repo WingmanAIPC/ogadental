@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { readProgress, type ProgressState } from "@/lib/progress";
+import { emptyProgress, readProgress } from "@/lib/progress";
+import type { ProgressState } from "@/lib/types";
 
 export function useProgress(): ProgressState {
   const [state, setState] = useState<ProgressState>(() => ({
-    visited: [],
-    completed: [],
-    quizScores: {},
-    lastTopicId: null,
+    ...emptyProgress,
   }));
 
   useEffect(() => {

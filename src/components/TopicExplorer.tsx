@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { getTopic, type Spec } from "@/lib/curriculum";
+import { resolveRelated, type Spec } from "@/lib/curriculum";
 import { cn } from "@/lib/cn";
 
 type TopicExplorerProps = {
@@ -74,16 +74,16 @@ export function TopicExplorer({
             Related topics
           </p>
           <ul className="mt-2 flex flex-wrap gap-2">
-            {related.map((topicId) => {
-              const result = getTopic(moduleId, topicId);
-              const label = result?.topic.title ?? topicId;
+            {related.map((ref) => {
+              const hit = resolveRelated(moduleId, ref);
+              if (!hit) return null;
               return (
-                <li key={topicId}>
+                <li key={`${hit.moduleId}/${hit.topicId}`}>
                   <Link
-                    href={`/learn/${moduleId}/${topicId}`}
+                    href={`/learn/${hit.moduleId}/${hit.topicId}`}
                     className="inline-flex min-h-10 items-center rounded-lg border border-line bg-white px-3 text-sm font-medium text-teal-700 transition-colors hover:border-teal-300 hover:bg-teal-50"
                   >
-                    {label}
+                    {hit.topic.title}
                   </Link>
                 </li>
               );

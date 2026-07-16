@@ -5,6 +5,8 @@ import { modules, totalTopicCount } from "@/lib/curriculum";
 import { resetProgress } from "@/lib/progress";
 import { useProgress } from "@/hooks/useProgress";
 import { ContinueLearning } from "@/components/ContinueLearning";
+import { ProfileUnlock } from "@/components/ProfileUnlock";
+import { StreakBadge } from "@/components/StreakBadge";
 
 export default function ProgressPage() {
   const progress = useProgress();
@@ -17,27 +19,74 @@ export default function ProgressPage() {
       <div>
         <h1 className="font-display text-3xl text-ink">Progress</h1>
         <p className="mt-1 text-sm text-slate">
-          Tracked locally in your browser — no account needed.
+          Offline-first for Ogabek — unlock sync when you want phone and computer
+          to share progress.
         </p>
       </div>
 
       <div className="rounded-2xl border border-line bg-paper/90 px-5 py-6">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-teal-700">
-          Overall completion
-        </p>
-        <p className="mt-1 font-display text-4xl text-ink">{overall}%</p>
-        <p className="mt-1 text-sm text-slate">
-          {completed} of {total} topics marked learned
-        </p>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-teal-700">
+              Overall completion
+            </p>
+            <p className="mt-1 font-display text-4xl text-ink">{overall}%</p>
+            <p className="mt-1 text-sm text-slate">
+              {completed} of {total} topics marked learned
+            </p>
+          </div>
+          <StreakBadge streak={progress.streak} size="md" />
+        </div>
         <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-mist-deep">
           <div
             className="h-full rounded-full bg-teal-500 transition-all duration-500"
             style={{ width: `${overall}%` }}
           />
         </div>
+        <p className="mt-3 text-xs text-slate">
+          Review days logged:{" "}
+          <span className="font-semibold text-ink">
+            {progress.reviewDays.length}
+          </span>
+        </p>
       </div>
 
       <ContinueLearning />
+
+      <ProfileUnlock />
+
+      <section>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="font-display text-xl text-ink">Quizzes</h2>
+          <Link
+            href="/quizzes"
+            className="text-sm font-semibold text-teal-700 hover:text-teal-600"
+          >
+            Open quizzes
+          </Link>
+        </div>
+        <ul className="space-y-2">
+          {modules.map((mod) => {
+            const score = progress.quizScores[mod.id];
+            return (
+              <li
+                key={mod.id}
+                className="flex items-center justify-between rounded-xl border border-line bg-white px-4 py-3 text-sm"
+              >
+                <Link
+                  href={`/quiz/${mod.id}`}
+                  className="font-medium text-ink hover:text-teal-700"
+                >
+                  {mod.title}
+                </Link>
+                <span className="font-semibold text-teal-700">
+                  {typeof score === "number" ? `${score}%` : "—"}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
       <section>
         <h2 className="mb-3 font-display text-xl text-ink">By module</h2>
@@ -78,26 +127,6 @@ export default function ProgressPage() {
                     style={{ width: `${pct}%` }}
                   />
                 </div>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <section>
-        <h2 className="mb-3 font-display text-xl text-ink">Quiz scores</h2>
-        <ul className="space-y-2">
-          {modules.map((mod) => {
-            const score = progress.quizScores[mod.id];
-            return (
-              <li
-                key={mod.id}
-                className="flex items-center justify-between rounded-xl border border-line bg-white px-4 py-3 text-sm"
-              >
-                <span className="font-medium text-ink">{mod.title}</span>
-                <span className="font-semibold text-teal-700">
-                  {typeof score === "number" ? `${score}%` : "—"}
-                </span>
               </li>
             );
           })}
